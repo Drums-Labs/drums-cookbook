@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.venv-*/
+.env
+*.env
+
+# What the task factory writes when you build a pool by hand: the solutions inside must never be committed.
+pool/
