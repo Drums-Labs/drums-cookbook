@@ -1,0 +1,192 @@
+{
+  "environment": {
+    "name": "notes-desktop",
+    "kind": "desktop",
+    "backend": "drumsd",
+    "recipe": {
+      "image": "osworld-ubuntu",
+      "task_format": "osworld",
+      "screen": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "network": {
+      "mode": "off"
+    }
+  },
+  "verifier": {
+    "name": "documents-state",
+    "kind": "state_check",
+    "spec": {
+      "verifier": "drums_t6",
+      "function": "check",
+      "kinds": [
+        "text_file",
+        "files_state"
+      ],
+      "reads": "files under /home/user/Documents after the episode",
+      "accepts": "score 1 only when the named file has exactly the expected content"
+    }
+  },
+  "tasks": [
+    {
+      "key": "shopping-list",
+      "title": "Notes 1",
+      "split": "train",
+      "family": "notes-write",
+      "osworld_task": {
+        "id": "shopping-list",
+        "instruction": "Create a text file at ~/Documents/shopping.txt with exactly three lines, in this order: milk, bread, coffee.",
+        "config": [],
+        "evaluator": {
+          "func": "drums_verifier",
+          "verifier": "drums_t6",
+          "function": "check",
+          "options": {
+            "kind": "text_file",
+            "path": "/home/user/Documents/shopping.txt",
+            "mode": "lines",
+            "expected": [
+              "milk",
+              "bread",
+              "coffee"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "file": "/home/user/Documents/shopping.txt",
+        "lines": [
+          "milk",
+          "bread",
+          "coffee"
+        ]
+      }
+    },
+    {
+      "key": "orders-open",
+      "title": "Orders 1",
+      "split": "train",
+      "family": "orders-count",
+      "osworld_task": {
+        "id": "orders-open",
+        "instruction": "The file ~/Documents/orders.csv lists orders. Count the orders whose status is open and write only that number into a new file, ~/Documents/open_count.txt.",
+        "config": [
+          {
+            "type": "execute",
+            "parameters": {
+              "command": [
+                "python3",
+                "-c",
+                "import pathlib,sys;p=pathlib.Path(sys.argv[1]);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(sys.argv[2])",
+                "/home/user/Documents/orders.csv",
+                "id,customer,status\n1,Okafor,open\n2,Lindqvist,shipped\n3,Tanaka,open\n4,Moreau,cancelled\n5,Haddad,shipped\n6,Novak,open\n"
+              ],
+              "shell": false
+            }
+          }
+        ],
+        "evaluator": {
+          "func": "drums_verifier",
+          "verifier": "drums_t6",
+          "function": "check",
+          "options": {
+            "kind": "text_file",
+            "path": "/home/user/Documents/open_count.txt",
+            "mode": "number",
+            "expected": 3
+          }
+        }
+      },
+      "expected": {
+        "file": "/home/user/Documents/open_count.txt",
+        "number": 3
+      }
+    },
+    {
+      "key": "orders-late",
+      "title": "Orders 2",
+      "split": "validation",
+      "family": "orders-count",
+      "osworld_task": {
+        "id": "orders-late",
+        "instruction": "The file ~/Documents/orders.csv lists orders. Count the orders whose status is late and write only that number into a new file, ~/Documents/late_count.txt.",
+        "config": [
+          {
+            "type": "execute",
+            "parameters": {
+              "command": [
+                "python3",
+                "-c",
+                "import pathlib,sys;p=pathlib.Path(sys.argv[1]);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(sys.argv[2])",
+                "/home/user/Documents/orders.csv",
+                "id,customer,status\n11,Silva,late\n12,Kowalski,open\n13,Nguyen,late\n14,Bianchi,shipped\n15,Mensah,late\n16,Larsen,late\n17,Petrov,open\n"
+              ],
+              "shell": false
+            }
+          }
+        ],
+        "evaluator": {
+          "func": "drums_verifier",
+          "verifier": "drums_t6",
+          "function": "check",
+          "options": {
+            "kind": "text_file",
+            "path": "/home/user/Documents/late_count.txt",
+            "mode": "number",
+            "expected": 4
+          }
+        }
+      },
+      "expected": {
+        "file": "/home/user/Documents/late_count.txt",
+        "number": 4
+      }
+    },
+    {
+      "key": "notes-rename",
+      "title": "Notes 2",
+      "split": "held_out",
+      "family": "notes-rename",
+      "osworld_task": {
+        "id": "notes-rename",
+        "instruction": "Rename the file ~/Documents/draft_notes.txt to final_notes.txt. Keep it in the same folder and do not change its content.",
+        "config": [
+          {
+            "type": "execute",
+            "parameters": {
+              "command": [
+                "python3",
+                "-c",
+                "import pathlib,sys;p=pathlib.Path(sys.argv[1]);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(sys.argv[2])",
+                "/home/user/Documents/draft_notes.txt",
+                "Release notes, draft 3\n- export to CSV keeps the header row\n- the date filter accepts a range\n"
+              ],
+              "shell": false
+            }
+          }
+        ],
+        "evaluator": {
+          "func": "drums_verifier",
+          "verifier": "drums_t6",
+          "function": "check",
+          "options": {
+            "kind": "files_state",
+            "must_exist": {
+              "/home/user/Documents/final_notes.txt": "b49e3caebcd9ee404d366dc992e030a25a43b87121ac8b985e1a886fa3afb3e7"
+            },
+            "must_absent": [
+              "/home/user/Documents/draft_notes.txt"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "present": "/home/user/Documents/final_notes.txt",
+        "absent": "/home/user/Documents/draft_notes.txt",
+        "content": "unchanged"
+      }
+    }
+  ]
+}
