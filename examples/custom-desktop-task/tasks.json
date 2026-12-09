@@ -61,6 +61,13 @@
           "milk",
           "bread",
           "coffee"
+        ],
+        "gold_actions": [
+          {
+            "type": "execute",
+            "shell": true,
+            "command": "mkdir -p /home/user/Documents && printf 'milk\\nbread\\ncoffee\\n' > /home/user/Documents/shopping.txt"
+          }
         ]
       }
     },
@@ -101,7 +108,14 @@
       },
       "expected": {
         "file": "/home/user/Documents/open_count.txt",
-        "number": 3
+        "number": 3,
+        "gold_actions": [
+          {
+            "type": "execute",
+            "shell": true,
+            "command": "echo 3 > /home/user/Documents/open_count.txt"
+          }
+        ]
       }
     },
     {
@@ -141,7 +155,14 @@
       },
       "expected": {
         "file": "/home/user/Documents/late_count.txt",
-        "number": 4
+        "number": 4,
+        "gold_actions": [
+          {
+            "type": "execute",
+            "shell": true,
+            "command": "echo 4 > /home/user/Documents/late_count.txt"
+          }
+        ]
       }
     },
     {
@@ -185,7 +206,14 @@
       "expected": {
         "present": "/home/user/Documents/final_notes.txt",
         "absent": "/home/user/Documents/draft_notes.txt",
-        "content": "unchanged"
+        "content": "unchanged",
+        "gold_actions": [
+          {
+            "type": "execute",
+            "shell": true,
+            "command": "mv /home/user/Documents/draft_notes.txt /home/user/Documents/final_notes.txt"
+          }
+        ]
       }
     }
   ]
