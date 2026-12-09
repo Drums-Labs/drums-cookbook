@@ -36,8 +36,9 @@ anything.
   `id`, `instruction`, `config` (setup steps the host runs before the episode, here writing the seeded files) and
   `evaluator`. The console's evaluation service (`services/evals/src/attempts/drumsd.ts` in the Drums monorepo) reads
   this shape and also `{"osworld_task_id": "<id>"}`. `body.instruction` is the same text as the desktop task's
-  instruction. `body.expected` is a short human-readable statement of the end state. It is stored and hashed, but the
-  score comes from the evaluator.
+  instruction. `body.expected` describes the end state and holds the task's reference solution, `gold_actions`: a list
+  of desktop actions that solve the task. The Drums eval worker steps them on a fresh desktop before the task can be
+  ready (the score must be 1), so a task without `gold_actions` stays draft. The score comes from the evaluator.
 - **Evaluator**: `{"func": "drums_verifier", "verifier": "drums_t6", "function": "check", "options": {...}}` with the
   check kinds `text_file` and `files_state`. These tasks have no `redundant` checker and no `scope` manifest. The task
   factory's tasks have both (see [../task-factory](../task-factory/README.md)). Add both if you want a host's reward
@@ -113,7 +114,7 @@ Each entry of `tasks`:
 | `split` | `train`, `validation` or `held_out`. It cannot be changed later. |
 | `family`, `seed` | optional: a group of tasks made from one template, and a whole number |
 | `osworld_task` | the desktop task: `id`, `instruction`, `config`, `evaluator` (OSWorld's JSON format) |
-| `expected` | optional, a JSON object describing the end state |
+| `expected` | a JSON object describing the end state, with `gold_actions`: the desktop actions that solve the task (needed for the task to become ready) |
 
 Limits the script checks before it sends anything: an instruction of at most 20,000 characters, and `setup` and
 `expected` of at most 262,144 bytes of JSON each.
