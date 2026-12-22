@@ -36,8 +36,9 @@ import urllib.request
 
 # ==== BEGIN shared: Drums project API client (identical in every recipe; tests/test_shared_block.py checks) ====
 #
-# The Drums Python SDK (drums-sdk 0.4.0) has no project, environment, verifier or task calls, so a recipe talks to
-# the project HTTP API directly. Standard library only.
+# The Drums Python SDK (drums-sdk 0.6.6) has no Python calls for projects, environments, verifiers or tasks; its
+# `drums` command line has them (`drums tasks add` reads this cookbook's task files). A recipe stays one Python file,
+# so it talks to the project HTTP API directly. Standard library only.
 #
 #   GET  <base>/api/w/<workspace>/projects/<project>                  the project and its counts
 #   GET  .../environments   POST .../environments                     a name that exists gets its next version
